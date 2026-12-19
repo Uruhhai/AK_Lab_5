@@ -28,6 +28,7 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <linux/bug.h>
 #include <linux/init.h>
 #include <linux/module.h>
 #include <linux/moduleparam.h>
@@ -50,11 +51,7 @@ static int __init hello2_init(void)
 	unsigned int i;
 	int ret;
 
-	if (count > HELLO_MAX_COUNT) {
-		pr_err("Invalid count=%u: must not exceed %u\n",
-		       count, HELLO_MAX_COUNT);
-		return -EINVAL;
-	}
+	BUG_ON(count > HELLO_MAX_COUNT);
 
 	if (count == 0 || count >= HELLO_WARN_MIN)
 		pr_warn("Unusual count=%u: 0 or between %u and %u\n",

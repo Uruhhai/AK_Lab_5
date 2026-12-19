@@ -1,9 +1,9 @@
-# Lab 5: Modular Kernel (`hello1` and `hello2`)
+# Lab 6: Kernel Debugging, OOPS/BUG_ON Analysis and Sysfs Sections
 
-Два зв'язані модулі ядра Linux для архітектури ARMv7:
-- `hello1` — веде список подій, вимірює час до та після друку (`ktime_t`), виводить тривалість кожного друку в наносекундах при вивантаженні та експортує `print_hello()`.
-- `hello2` — містить параметр `count` (`uint`, за замовчуванням `1`) з валідацією значень та викликає `print_hello()`.
-- Спільний заголовок `hello1.h` розміщений у `inc/` і підключений через `ccflags-y`.
+Модифікація модулів `hello1` та `hello2` для архітектури ARMv7 (Завдання 1):
+- `hello2` використовує `BUG_ON(count > HELLO_MAX_COUNT)` замість повернення `-EINVAL` при неприпустимому значенні параметра `count`.
+- `hello1` імітує повернення `NULL` з `kmalloc()` на 3-му виклику `print_hello()` (`HELLO_FAIL_CALL`), викликаючи OOPS при розіменуванні нульового вказівника.
+- `Kbuild` та `Makefile` збирають модулі з `-g`, зберігають нестрипані копії (`*.ko.unstripped`) і виконують `strip -g` для робочих `*.ko`.
 
 ## Збирання
 ```bash
@@ -12,3 +12,4 @@ export PATH=/opt/gcc-arm-8.3-2019.03-x86_64-arm-linux-gnueabihf/bin:$PATH
 export CROSS_COMPILE="arm-linux-gnueabihf-"
 export KDIR="$HOME/repos/linux-stable"
 make
+

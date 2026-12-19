@@ -36,6 +36,8 @@
 #include <linux/slab.h>
 #include "hello1.h"
 
+#define HELLO_FAIL_CALL 3U
+
 MODULE_AUTHOR("Serhii Popovych <serhii.popovych@globallogic.com>");
 MODULE_DESCRIPTION("Hello1 module exporting print_hello() with timing list");
 MODULE_LICENSE("Dual BSD/GPL");
@@ -47,20 +49,26 @@ struct hello_entry {
 };
 
 static LIST_HEAD(hello_list);
+static unsigned int call_num;
 
-int print_hello(void)
+noinline int print_hello(void)
 {
 	struct hello_entry *entry;
+	ktime_t t_before, t_after;
+
+	call_num++;
 
 	entry = kmalloc(sizeof(*entry), GFP_KERNEL);
-	if (!entry) {
-		pr_err("Failed to allocate memory for hello_entry\n");
-		return -ENOMEM;
-	}
+	if (call_num == HELLO_FAIL_CALL)
+		entry = NULL;
 
-	entry->time_before = ktime_get();
+	t_before = ktime_get();
 	pr_info("Hello, world!\n");
-	entry->time_after = ktime_get();
+	t_after = ktime_get();
+
+	/* Forced NULL dereference on HELLO_FAIL_CALL to trigger an OOPS */
+	entry->time_before = t_before;
+	entry->time_after = t_after;
 
 	INIT_LIST_HEAD(&entry->list);
 	list_add_tail(&entry->list, &hello_list);
